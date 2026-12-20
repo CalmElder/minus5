@@ -355,7 +355,8 @@ details ul{margin:0 0 12px;padding-left:20px;font-size:15px}
 .pl-done{font-size:64px;line-height:1;color:var(--red)}
 .pl-done svg{width:96px;height:96px}
 .pl-done path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 600ms var(--ease-out) 150ms forwards}
-.pl-start{width:100%;margin:0 0 14px;padding:16px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.pl-starts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.pl-start{flex:1 1 200px;padding:16px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
 .pl-start svg{width:20px;height:20px}
 @media (prefers-reduced-motion:reduce){.pl,.pl.open{transform:none!important;transition:opacity 200ms ease!important}.pl:not(.open){opacity:0}.pl-step{animation-name:fade!important}}
 </style>
@@ -557,7 +558,7 @@ const renderSheet=()=>{
   }else{
     b=`<p style="font-size:17px">Muskuļi stiprāki kļūst atpūtā. Viegla stiepšanās 10 min un pastaiga, ja gribas.</p><ul style="font-size:16px;padding-left:20px">${COOL.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   }
-  b=`<button class="go pl-start" data-act="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span id="plStartLbl">${playLabel(key)}</span></button>`+b;
+  b=playButtons(key,o)+b;
   if(o.type!=='rest')b+=`<button class="go done-btn${done?' ok':''}" data-act="done">${doneInner(done)}</button>`;
   $('#shBody').innerHTML=b;
   drawT();
@@ -591,13 +592,13 @@ const circSeq=()=>{const o=W.C,p=ph(ui.open.w),R=o.rounds[p],seq=[{l:'Gatavojies
 // Vadītais treniņš
 const WARM_S=[60,30,30,30,30,30],COOL_S=[60,60,60,45,30,45];
 const tsec=r=>{const m=/^(\d+)\s*s$/.exec(String(r).trim());return m?+m[1]:null};
-const buildSteps=(w,d)=>{
+const buildSteps=(w,d,nw)=>{
   const k=WEEK[d],o=W[k],p=ph(w),S=[];
   const warm=()=>WARM.forEach((t,i)=>S.push({kind:'warm',lab:'Iesildīšanās',title:t.split(' – ')[0],sub:t.split(' – ')[1]||'',secs:WARM_S[i],img:'cover:'+k}));
   const cool=()=>COOL.forEach((t,i)=>S.push({kind:'cool',lab:'Atsildīšanās',title:t.split(' – ')[0],sub:t.split(' – ')[1]||'',secs:COOL_S[i],img:'cover:R'}));
   const rest=(s,lab)=>S.push({kind:'rest',lab:lab||'Atpūta',title:'Atpūta',secs:s});
-  if(o.type==='sets'){warm();o.list.forEach(([id,s,r],i)=>{const n=s[p];for(let j=0;j<n;j++){S.push({kind:'work',lab:'Vingrinājums '+(i+1)+' no '+o.list.length,title:EX[id].n,sub:(j+1)+'. pieeja no '+n+' · '+r[p],secs:tsec(r[p]),img:id,tip:EX[id].t,w:EX[id].w,mark:[id,j]});if(j<n-1)rest(o.rest[p]);else if(i<o.list.length-1)rest(60,'Atpūta · sagatavo nākamo')}});cool()}
-  else if(o.type==='circuit'){warm();const R=o.rounds[p];for(let r=0;r<R;r++)o.list.forEach((id,i)=>{S.push({kind:'work',lab:(r+1)+'. aplis no '+R,title:EX[id].n,sub:o.work[p]+' s darbs',secs:o.work[p],img:id,tip:EX[id].t,w:EX[id].w});if(i<o.list.length-1)rest(o.rest[p]);else if(r<R-1)rest(60,'Atpūta starp apļiem')});cool()}
+  if(o.type==='sets'){if(!nw)warm();o.list.forEach(([id,s,r],i)=>{const n=s[p];for(let j=0;j<n;j++){S.push({kind:'work',lab:'Vingrinājums '+(i+1)+' no '+o.list.length,title:EX[id].n,sub:(j+1)+'. pieeja no '+n+' · '+r[p],secs:tsec(r[p]),img:id,tip:EX[id].t,w:EX[id].w,mark:[id,j]});if(j<n-1)rest(o.rest[p]);else if(i<o.list.length-1)rest(60,'Atpūta · sagatavo nākamo')}});cool()}
+  else if(o.type==='circuit'){if(!nw)warm();const R=o.rounds[p];for(let r=0;r<R;r++)o.list.forEach((id,i)=>{S.push({kind:'work',lab:(r+1)+'. aplis no '+R,title:EX[id].n,sub:o.work[p]+' s darbs',secs:o.work[p],img:id,tip:EX[id].t,w:EX[id].w});if(i<o.list.length-1)rest(o.rest[p]);else if(r<R-1)rest(60,'Atpūta starp apļiem')});cool()}
   else if(o.type==='cardio'){S.push({kind:'work',lab:'Kardio',title:'Kardio pēc izvēles',sub:CARDIO.map(c=>c[0]).join(' · '),secs:cardioMin[p]*60,img:'cover:K',tip:'Temps, kurā vari runāt, bet ne dziedāt.'});rest(60,'Atpūta · uz paklājiņa');CORE.forEach(([id,r],i)=>{const rr=r.split(' × ')[1];for(let j=0;j<2;j++){S.push({kind:'work',lab:'Mini prese',title:EX[id].n,sub:(j+1)+'. pieeja no 2 · '+rr,secs:tsec(rr),img:id,tip:EX[id].t,w:EX[id].w});if(!(i===CORE.length-1&&j===1))rest(30)}});cool()}
   else if(o.type==='walk')S.push({kind:'work',lab:'Pastaiga',title:'Garā pastaiga',sub:'Raitā tempā',secs:walkMin[p]*60,img:'cover:S',tip:'Mērķis: 8 000–10 000 soļu dienā.'});
   else cool();
@@ -606,9 +607,14 @@ const buildSteps=(w,d)=>{
 const PLK=KEY+'-pl';
 let pl=null,wake=null;
 const plSaved=()=>{try{return JSON.parse(localStorage.getItem(PLK)||'null')}catch(e){return null}};
-const plSave=()=>{try{if(pl)localStorage.setItem(PLK,JSON.stringify({key:pl.key,i:pl.i,day:iso(today()),t0:pl.t0}));}catch(e){}};
+const plSave=()=>{try{if(pl)localStorage.setItem(PLK,JSON.stringify({key:pl.key,i:pl.i,day:iso(today()),t0:pl.t0,nw:pl.nw}));}catch(e){}};
 const plClear=()=>{try{localStorage.removeItem(PLK)}catch(e){}};
-const playLabel=key=>{const s=plSaved();if(s&&s.key===key&&s.day===iso(today())&&s.i>0)return 'Turpināt vadīto treniņu';return 'Sākt vadīto treniņu'};
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const canResume=key=>{const s=plSaved();return !!(s&&s.key===key&&s.day===iso(today())&&s.i>0)};
+const playButtons=(key,o)=>{
+  if(canResume(key))return `<div class="pl-starts"><button class="go pl-start" data-act="play">${PLAY}Turpināt vadīto treniņu</button></div>`;
+  if(o.type==='sets'||o.type==='circuit')return `<div class="pl-starts"><button class="go pl-start" data-act="play">${PLAY}Sākt ar iesildīšanos</button><button class="ghost pl-start" data-act="playnw">Sākt bez iesildīšanās</button></div>`;
+  return `<div class="pl-starts"><button class="go pl-start" data-act="play">${PLAY}Sākt vadīto treniņu</button></div>`};
 const imgSrc=v=>v.startsWith('cover:')?'img/cover-'+v.slice(6)+'.webp':'img/'+v+'.webp';
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=60?Math.floor(s/60)+':'+pad(s%60):String(s)};
 const fmtUp=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+pad(s%60)};
@@ -616,10 +622,11 @@ const RC=2*Math.PI*86;
 const lockOn=async()=>{try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}};
 const lockOff=()=>{try{wake&&wake.release()}catch(e){}wake=null};
 document.addEventListener('visibilitychange',()=>{if(pl&&document.visibilityState==='visible'&&!pl.paused)lockOn()});
-const startPlayer=(w,d)=>{
-  stopT();const key=dk(+w,+d),steps=buildSteps(+w,+d),s=plSaved();
-  let i=0,t0=Date.now();if(s&&s.key===key&&s.day===iso(today())&&s.i>0&&s.i<steps.length-1){i=s.i;if(s.t0)t0=s.t0}
-  pl={key,w:+w,d:+d,steps,i,paused:false,t0,raf:0};
+const startPlayer=(w,d,nw)=>{
+  stopT();const key=dk(+w,+d),s=plSaved();const res=canResume(key);if(res)nw=!!s.nw;
+  const steps=buildSteps(+w,+d,!!nw);
+  let i=0,t0=Date.now();if(res&&s.i<steps.length-1){i=s.i;if(s.t0)t0=s.t0}
+  pl={key,w:+w,d:+d,nw:!!nw,steps,i,paused:false,t0,raf:0};
   beep(660,.08);lockOn();
   const el=$('#pl');el.hidden=false;void el.offsetHeight;el.classList.add('open');
   enterStep();plLoop();
@@ -751,7 +758,8 @@ document.addEventListener('click',e=>{
   else if(a==='imp')$('#impFile').click();
   else if(a==='impNo'){pendingImp=null;$('#bkAsk').innerHTML='';bkMsg('Atcelts.')}
   else if(a==='impYes'&&pendingImp){st=pendingImp.st;sets=pendingImp.sets;saveSets();save();if(pendingImp.mode)setMode(pendingImp.mode,true);pendingImp=null;$('#bkAsk').innerHTML='';chartAnim=true;render();bkMsg('Dati atjaunoti.','ok')}
-  else if(a==='play'&&ui.open)startPlayer(ui.open.w,ui.open.d);
+  else if(a==='play'&&ui.open)startPlayer(ui.open.w,ui.open.d,false);
+  else if(a==='playnw'&&ui.open)startPlayer(ui.open.w,ui.open.d,true);
   else if(a==='reset'){if(Date.now()-resetArm<4000){st.done={};st.w=[];st.m=[];sets={};saveSets();save();resetArm=0;t.textContent='Atiestatīt progresu';render()}else{resetArm=Date.now();t.textContent='Tiešām? Spied vēlreiz';setTimeout(()=>{t.textContent='Atiestatīt progresu'},4000)}}
 });
 $('#startIn').addEventListener('change',e=>{if(e.target.value){st.start=e.target.value;save();render()}});

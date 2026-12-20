@@ -15,7 +15,7 @@ Open the link in **Safari** → **Share** → **Add to Home Screen**. It gets th
 
 ## Guided workout
 
-Open a day → **Sākt vadīto treniņu**. The app walks through warm-up, every set, rests and cool-down with timers and sound cues. Timed steps advance by themselves; rep-based sets advance on **Pieeja pabeigta**. Closing mid-way saves the position for the same day. Finishing marks the day as done.
+Open a day → **Sākt ar iesildīšanos** or **Sākt bez iesildīšanās** (skip the warm-up if already warmed up elsewhere). The app walks through warm-up, every set, rests and cool-down with timers and sound cues. Timed steps advance by themselves; rep-based sets advance on **Pieeja pabeigta**. Closing mid-way saves the position for the same day. Finishing marks the day as done.
 
 ## Notes
 
