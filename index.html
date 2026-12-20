@@ -91,7 +91,7 @@ main{padding-block:20px 60px}
 .hero .art img{width:min(100%,380px);border-radius:28px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
-@media(max-width:640px){.hero{grid-template-columns:1fr;min-height:0}.hero .art{order:-1;justify-items:start}.hero .art svg{width:120px}.hero .art img{width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%}}
+@media(max-width:640px){.hero{grid-template-columns:1fr;min-height:0}.hero .art{order:-1;justify-items:start}.hero .art svg{width:120px}.hero .art img{width:100%;max-width:none;aspect-ratio:4/3;object-fit:contain}}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0}
 .dc{border-radius:18px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px;border:2px solid transparent;display:grid;gap:2px;justify-items:center;transition:transform 160ms var(--ease-out),border-color 200ms ease}
 .dc small{font-size:13px;font-weight:600;color:var(--mut)}
@@ -332,10 +332,10 @@ details ul{margin:0 0 12px;padding-left:20px;font-size:15px}
 .pl-body{flex:1;overflow-y:auto;padding:14px 16px 8px;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:620px;width:100%;margin:0 auto}
 .pl-step{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;animation:plIn 280ms var(--ease-out) both}
 @keyframes plIn{from{opacity:0;transform:translateY(8px)}}
-.pl-media{width:min(100%,340px);aspect-ratio:4/5;max-height:36vh;border-radius:28px;overflow:hidden;display:grid;place-items:center}
-.pl-media img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;filter:var(--img)}
+.pl-media{width:100%;max-width:520px;height:min(40vh,440px);border-radius:28px;overflow:hidden;display:block;flex:none}
+.pl-media img{width:100%;height:100%;object-fit:contain;display:block;filter:var(--img)}
 .pl-media.rest{background:var(--chip);aspect-ratio:auto;height:auto;max-height:none;padding:16px;gap:8px;display:flex;align-items:center}
-.pl-media.rest img{width:72px;height:90px;border-radius:14px;flex:none}
+.pl-media.rest img{width:72px;height:90px;border-radius:14px;flex:none;object-fit:cover}
 .pl-media.rest div{font-size:15px;line-height:1.35;text-align:left}
 .pl-media.rest b{display:block;font-size:17px}
 .pl h2{font-size:clamp(26px,6vw,36px);text-align:center;margin:0}
@@ -378,6 +378,10 @@ const f1=n=>(Math.round(n*10)/10).toLocaleString('lv-LV',{minimumFractionDigits:
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
 const today=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
 const dLabel=s=>{const d=pd(s);return d.getDate()+'.'+pad(d.getMonth()+1)+'.'};
+const fillBg=img=>{try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(img,4,4,1,1,0,0,1,1);const d=x.getImageData(0,0,1,1).data;img.style.backgroundColor='rgb('+d[0]+','+d[1]+','+d[2]+')'}catch(e){}};
+const FILLSEL='.pl-media:not(.rest) img,.hero .art img';
+const fillAll=()=>document.querySelectorAll(FILLSEL).forEach(i=>{if(i.complete&&i.naturalWidth)fillBg(i)});
+document.addEventListener('load',e=>{const t=e.target;if(t.tagName==='IMG'&&t.matches(FILLSEL))fillBg(t)},true);
 
 const IC={
 kb:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M36 46V36a14 14 0 0 1 28 0v10"/><circle cx="50" cy="64" r="22" fill="currentColor" stroke="none"/></svg>',
@@ -471,7 +475,7 @@ const renderToday=()=>{
   const p=pos(),k=WEEK[p.d],o=W[k],key=dk(p.w,p.d),done=!!st.done[key];
   const lab=p.pre?(p.pre===1?'Sākam rīt':'Sākam pēc '+p.pre+' dienām')+' · 1. nedēļa':p.post?'Programma pabeigta':p.w+'. nedēļa · '+DAYS[p.d];
   const hero=$('#hero');hero.className='hero '+o.c;
-  hero.innerHTML=`<div><div class="lab">${esc(lab)}</div><h1>${esc(o.t)}</h1><div class="chips"><span class="chip">${esc(metaFor(k,p.w))}</span><span class="chip">${PH[ph(p.w)].n}</span></div><p style="margin:14px 0 0;max-width:46ch">${esc(o.s)}</p><div class="acts"><button class="go" data-act="open" data-w="${p.w}" data-d="${p.d}">${done?'Paveikts – atvērt':o.type==='rest'?'Atvērt stiepšanos':'Sākt treniņu'}</button></div></div><div class="art">${COVER(k)}</div>`;
+  hero.innerHTML=`<div><div class="lab">${esc(lab)}</div><h1>${esc(o.t)}</h1><div class="chips"><span class="chip">${esc(metaFor(k,p.w))}</span><span class="chip">${PH[ph(p.w)].n}</span></div><p style="margin:14px 0 0;max-width:46ch">${esc(o.s)}</p><div class="acts"><button class="go" data-act="open" data-w="${p.w}" data-d="${p.d}">${done?'Paveikts – atvērt':o.type==='rest'?'Atvērt stiepšanos':'Sākt treniņu'}</button></div></div><div class="art">${COVER(k)}</div>`;fillAll();
   $('#strip').innerHTML=WEEK.map((kk,d)=>{const ok=st.done[dk(p.w,d)];return `<button class="dc ${W[kk].c}${d===p.d&&!p.pre&&!p.post?' now':''}" data-act="open" data-w="${p.w}" data-d="${d}" aria-label="${DAYS[d]}: ${esc(W[kk].t)}"><span>${DS[d]}</span><small>${kk==='R'?'·':kk}</small><span class="dot${ok?' ok':''}"></span></button>`}).join('');
   const wk=WEEK.map((kk,d)=>trainable(kk)&&st.done[dk(p.w,d)]?1:0).reduce((a,b)=>a+b,0);
   const sw=sortedW();const lost=sw.length>1?sw[0].kg-sw[sw.length-1].kg:0;
@@ -658,7 +662,7 @@ const renderStep=()=>{
     const ring=s.secs?`<div class="pl-time"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="86" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="plRing" cx="95" cy="95" r="86" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${RC.toFixed(1)}" stroke-dashoffset="0"/></svg><span class="n" id="plNum"></span><span class="u">${s.secs>=60?'min':'sek'}</span></div>`:`<p class="sub" style="font-size:15px;color:var(--mut)">Laiks pieejā: <span id="plNum"></span></p>`;
     m=`<div class="pl-media ${o.c}"><img src="${imgSrc(s.img||'cover:R')}" alt=""></div><h2>${esc(s.title)}</h2>${s.sub?`<p class="sub">${esc(s.sub)}</p>`:''}${s.w?`<p class="tip">${esc(s.w)}</p>`:''}${ring}${s.tip?`<p class="tip">${esc(s.tip)}</p>`:''}`;
   }
-  $('#plBody').innerHTML=`<div class="pl-step">${m}</div>`;$('#plBody').scrollTop=0;
+  $('#plBody').innerHTML=`<div class="pl-step">${m}</div>`;$('#plBody').scrollTop=0;fillAll();
   const I={prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>'};
   let main;
   if(s.kind==='done')main='<button class="go pl-main" data-pa="close">Aizvērt</button>';
