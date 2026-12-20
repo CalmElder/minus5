@@ -16,4 +16,5 @@ Open the link in **Safari** → **Share** → **Add to Home Screen**. It gets th
 ## Notes
 
 - Progress (ticked workouts, weight, measurements) is stored on the device only. Use the app from the home-screen icon; it keeps its own storage there.
+- Back up regularly: Progress tab → **Rezerves kopija → Saglabāt kopiju** saves a `.json` file (on iPhone/iPad the share sheet opens, so you can save it to Files/iCloud or send it). **Atjaunot no faila** restores it on the same or another device.
 - To update the app later, replace the files in the repo and raise `VERSION` in `sw.js` (e.g. `minus5-v2`) so devices pick up the new files.
