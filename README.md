@@ -13,6 +13,10 @@ A 10-week home workout app (Latvian UI). Static files only, so it runs on GitHub
 
 Open the link in **Safari** → **Share** → **Add to Home Screen**. It gets the −5 icon, opens full screen and works offline after the first visit.
 
+## Guided workout
+
+Open a day → **Sākt vadīto treniņu**. The app walks through warm-up, every set, rests and cool-down with timers and sound cues. Timed steps advance by themselves; rep-based sets advance on **Pieeja pabeigta**. Closing mid-way saves the position for the same day. Finishing marks the day as done.
+
 ## Notes
 
 - Progress (ticked workouts, weight, measurements) is stored on the device only. Use the app from the home-screen icon; it keeps its own storage there.
