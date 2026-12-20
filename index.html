@@ -481,7 +481,7 @@ const renderToday=()=>{
   else if(o.type==='circuit')pins=o.list.map((id,i)=>pin(EX[id].i,o.c,EX[id].n,o.work[pp]+' s darbs · '+EX[id].w,i,i+1,IMG(id))).join('');
   else if(o.type==='cardio')pins=CARDIO.map(([a,b],i)=>pin('walk','sky',a,b,i,0,i===0?COVER('K'):'')).join('')+CORE.map(([id,r],i)=>pin(EX[id].i,'lilac',EX[id].n,r,i+3,0,IMG(id))).join('');
   else if(o.type==='walk')pins=pin('walk','sand','Garā pastaiga',walkMin[pp]+' min raitā tempā',1,0,COVER('S'))+pin('body','sky','Soļi','Mērķis 8 000–10 000 dienā',2);
-  else pins=pin('stretch','sand','Atpūta un stiepšanās','10 min, mierīgi',0,0,COVER('R'))+COOL.map((c,i)=>pin('stretch','sand',c.split(' – ')[0],c.split(' – ')[1]||'',i+1)).join('');
+  else pins=pin('stretch','sand','Atpūta un stiepšanās','10 min, mierīgi',0,0,COVER('R'))+COOL.map((c,i)=>pin('stretch','sand',c.split(' – ')[0],c.split(' – ')[1]||'',i+1,0,IMG('cool-'+(i+1)))).join('');
   $('#pinsTitle').textContent=o.type==='rest'?'Viegla stiepšanās':o.type==='cardio'||o.type==='walk'?'Šodienas kustība':'Šodienas vingrinājumi';
   $('#pins').innerHTML=pins;
 };
@@ -594,8 +594,8 @@ const WARM_S=[60,30,30,30,30,30],COOL_S=[60,60,60,45,30,45];
 const tsec=r=>{const m=/^(\d+)\s*s$/.exec(String(r).trim());return m?+m[1]:null};
 const buildSteps=(w,d,nw)=>{
   const k=WEEK[d],o=W[k],p=ph(w),S=[];
-  const warm=()=>WARM.forEach((t,i)=>S.push({kind:'warm',lab:'Iesildīšanās',title:t.split(' – ')[0],sub:t.split(' – ')[1]||'',secs:WARM_S[i],img:'cover:'+k}));
-  const cool=()=>COOL.forEach((t,i)=>S.push({kind:'cool',lab:'Atsildīšanās',title:t.split(' – ')[0],sub:t.split(' – ')[1]||'',secs:COOL_S[i],img:'cover:R'}));
+  const warm=()=>WARM.forEach((t,i)=>S.push({kind:'warm',lab:'Iesildīšanās',title:t.split(' – ')[0],sub:t.split(' – ')[1]||'',secs:WARM_S[i],img:'warm-'+(i+1)}));
+  const cool=()=>COOL.forEach((t,i)=>S.push({kind:'cool',lab:'Atsildīšanās',title:t.split(' – ')[0],sub:t.split(' – ')[1]||'',secs:COOL_S[i],img:'cool-'+(i+1),side:/\/ (kāja|pusē)/.test(t)}));
   const rest=(s,lab)=>S.push({kind:'rest',lab:lab||'Atpūta',title:'Atpūta',secs:s});
   if(o.type==='sets'){if(!nw)warm();o.list.forEach(([id,s,r],i)=>{const n=s[p];for(let j=0;j<n;j++){S.push({kind:'work',lab:'Vingrinājums '+(i+1)+' no '+o.list.length,title:EX[id].n,sub:(j+1)+'. pieeja no '+n+' · '+r[p],secs:tsec(r[p]),img:id,tip:EX[id].t,w:EX[id].w,mark:[id,j]});if(j<n-1)rest(o.rest[p]);else if(i<o.list.length-1)rest(60,'Atpūta · sagatavo nākamo')}});cool()}
   else if(o.type==='circuit'){if(!nw)warm();const R=o.rounds[p];for(let r=0;r<R;r++)o.list.forEach((id,i)=>{S.push({kind:'work',lab:(r+1)+'. aplis no '+R,title:EX[id].n,sub:o.work[p]+' s darbs',secs:o.work[p],img:id,tip:EX[id].t,w:EX[id].w});if(i<o.list.length-1)rest(o.rest[p]);else if(r<R-1)rest(60,'Atpūta starp apļiem')});cool()}
@@ -633,7 +633,7 @@ const startPlayer=(w,d,nw)=>{
 };
 const closePlayer=()=>{if(!pl)return;cancelAnimationFrame(pl.raf);const fin=pl.steps[pl.i].kind==='done';if(fin)plClear();else plSave();pl=null;lockOff();const el=$('#pl');el.classList.remove('open');setTimeout(()=>{if(!pl)el.hidden=true},280);if(ui.open)renderSheet();render()};
 const enterStep=()=>{
-  const s=pl.steps[pl.i];pl.paused=false;pl.lastSec=null;
+  const s=pl.steps[pl.i];pl.paused=false;pl.lastSec=null;pl.half=false;
   if(s.secs){pl.total=s.secs*1000;pl.end=Date.now()+pl.total;pl.left=pl.total}else{pl.start=Date.now()}
   if(s.kind==='done')finishWorkout();
   plSave();renderStep();
@@ -672,6 +672,8 @@ const plTick=()=>{
   if(s.secs&&s.kind!=='done'){
     const left=pl.paused?pl.left:pl.end-Date.now();
     if(num)num.textContent=fmtT(left);
+    const un=document.querySelector('.pl-time .u');if(un&&s.kind!=='rest')un.textContent=left>=60000?'min':'sek';
+    if(s.side&&!pl.paused&&!pl.half&&left<=pl.total/2){pl.half=true;beep(660,.2);const sb=document.querySelector('.pl-step .sub');if(sb)sb.textContent='Maini kāju / pusi!'}
     const ring=$('#plRing');if(ring)ring.setAttribute('stroke-dashoffset',(RC*(1-Math.max(0,left)/pl.total)).toFixed(1));
     const sec=Math.ceil(left/1000);if(!pl.paused&&sec!==pl.lastSec){if(sec<=3&&sec>0)beep(520,.08);pl.lastSec=sec}
     if(!pl.paused&&left<=0){plGo(1);return}
