@@ -1,0 +1,19 @@
+# Mīnus 5
+
+A 10-week home workout app (Latvian UI). Static files only, so it runs on GitHub Pages and installs on iPhone/iPad from Safari via Share → Add to Home Screen.
+
+## Publish on GitHub Pages
+
+1. On github.com create a new repository, e.g. `minus5`. It must be **Public** for free GitHub Pages.
+2. In the empty repo click **uploading an existing file**, drag in everything from this folder (including the `img` folder), and commit.
+3. Go to **Settings → Pages**. Under *Build and deployment* choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then Save.
+4. After about a minute the site is live at `https://<your-username>.github.io/minus5/`.
+
+## Install on iPhone / iPad
+
+Open the link in **Safari** → **Share** → **Add to Home Screen**. It gets the −5 icon, opens full screen and works offline after the first visit.
+
+## Notes
+
+- Progress (ticked workouts, weight, measurements) is stored on the device only. Use the app from the home-screen icon; it keeps its own storage there.
+- To update the app later, replace the files in the repo and raise `VERSION` in `sw.js` (e.g. `minus5-v2`) so devices pick up the new files.
