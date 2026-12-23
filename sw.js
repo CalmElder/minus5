@@ -1,5 +1,5 @@
 // Mīnus 5 — offline cache. Mainot failus, palielini VERSION.
-const VERSION='minus5-v6';
+const VERSION='minus5-v7';
 const FILES=["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "img/logo-96.png", "img/bcy.webp", "img/bsq.webp", "img/cool-1.webp", "img/cool-2.webp", "img/cool-3.webp", "img/cool-4.webp", "img/cool-5.webp", "img/cool-6.webp", "img/cover-A.webp", "img/cover-B.webp", "img/cover-C.webp", "img/cover-K.webp", "img/cover-R.webp", "img/cover-S.webp", "img/cur.webp", "img/dbg.webp", "img/gbr.webp", "img/gsq.webp", "img/hkr.webp", "img/lkd.webp", "img/lwk.webp", "img/mcl.webp", "img/ohp.webp", "img/plk.webp", "img/pu.webp", "img/rdl.webp", "img/rlg.webp", "img/row.webp", "img/skt.webp", "img/sum.webp", "img/swg.webp", "img/thr.webp", "img/tri.webp", "img/warm-1.webp", "img/warm-2.webp", "img/warm-3.webp", "img/warm-4.webp", "img/warm-5.webp", "img/warm-6.webp", "img/wst.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
